@@ -44,3 +44,30 @@ export const ConvertTextToBinaryResponse = zod.object({
 })
 
 
+/**
+ * Converts space-separated 8-bit ASCII binary groups back into text.
+ * @summary Decode ASCII binary to text
+ */
+export const decodeBinaryToTextBodyBinaryMax = 40000;
+
+
+
+export const DecodeBinaryToTextBody = zod.object({
+  "binary": zod.string().max(decodeBinaryToTextBodyBinaryMax)
+})
+
+export const DecodeBinaryToTextResponse = zod.object({
+  "text": zod.string(),
+  "binary": zod.string(),
+  "characters": zod.array(zod.object({
+  "character": zod.string(),
+  "display": zod.string(),
+  "ascii": zod.number(),
+  "binary": zod.string(),
+  "position": zod.number()
+})),
+  "characterCount": zod.number(),
+  "byteCount": zod.number()
+})
+
+

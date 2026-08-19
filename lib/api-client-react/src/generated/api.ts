@@ -22,6 +22,8 @@ import type {
 import type {
   ConversionInput,
   ConversionResult,
+  DecodeInput,
+  DecodeResult,
   ErrorResponse,
   HealthStatus
 } from './api.schemas';
@@ -201,5 +203,77 @@ export const useConvertTextToBinary = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getConvertTextToBinaryMutationOptions(options));
+    }
+
+export const getDecodeBinaryToTextUrl = () => {
+
+
+
+
+  return `/api/decode`
+}
+
+/**
+ * Converts space-separated 8-bit ASCII binary groups back into text.
+ * @summary Decode ASCII binary to text
+ */
+export const decodeBinaryToText = async (decodeInput: DecodeInput, options?: Parameters<typeof customFetch>[1]): Promise<DecodeResult> => {
+
+  return customFetch<DecodeResult>(getDecodeBinaryToTextUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(decodeInput)
+  }
+);}
+
+
+
+
+
+export const getDecodeBinaryToTextMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof decodeBinaryToText>>, TError,{data: BodyType<DecodeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof decodeBinaryToText>>, TError,{data: BodyType<DecodeInput>}, TContext> => {
+
+const mutationKey = ['decodeBinaryToText'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof decodeBinaryToText>>, {data: BodyType<DecodeInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  decodeBinaryToText(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DecodeBinaryToTextMutationResult = NonNullable<Awaited<ReturnType<typeof decodeBinaryToText>>>
+    export type DecodeBinaryToTextMutationBody = BodyType<DecodeInput>
+    export type DecodeBinaryToTextMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Decode ASCII binary to text
+ */
+export const useDecodeBinaryToText = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof decodeBinaryToText>>, TError,{data: BodyType<DecodeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof decodeBinaryToText>>,
+        TError,
+        {data: BodyType<DecodeInput>},
+        TContext
+      > => {
+      return useMutation(getDecodeBinaryToTextMutationOptions(options));
     }
 

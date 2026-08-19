@@ -51,6 +51,31 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /decode:
+    post:
+      operationId: decodeBinaryToText
+      tags: [converter]
+      summary: Decode ASCII binary to text
+      description: Converts space-separated 8-bit ASCII binary groups back into text.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DecodeInput"
+      responses:
+        "200":
+          description: Decoded text
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DecodeResult"
+        "400":
+          description: Invalid binary input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -115,4 +140,52 @@ components:
           type: string
       required:
         - error
+    DecodeInput:
+      type: object
+      properties:
+        binary:
+          type: string
+          maxLength: 40000
+      required:
+        - binary
+    DecodeCharacter:
+      type: object
+      properties:
+        character:
+          type: string
+        display:
+          type: string
+        ascii:
+          type: number
+        binary:
+          type: string
+        position:
+          type: number
+      required:
+        - character
+        - display
+        - ascii
+        - binary
+        - position
+    DecodeResult:
+      type: object
+      properties:
+        text:
+          type: string
+        binary:
+          type: string
+        characters:
+          type: array
+          items:
+            $ref: "#/components/schemas/DecodeCharacter"
+        characterCount:
+          type: number
+        byteCount:
+          type: number
+      required:
+        - text
+        - binary
+        - characters
+        - characterCount
+        - byteCount
 

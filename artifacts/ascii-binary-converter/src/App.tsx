@@ -16,7 +16,7 @@ import {
   Terminal,
   Wifi,
 } from 'lucide-react';
-import { useConvertTextToBinary, useHealthCheck } from '@workspace/api-client-react';
+import { useConvertTextToBinary, useDecodeBinaryToText, useHealthCheck } from '@workspace/api-client-react';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import NotFound from '@/pages/not-found';
@@ -26,9 +26,16 @@ const queryClient = new QueryClient();
 
 const examples = [
   { label: 'Hello, world!', value: 'Hello, world!' },
-  { label: 'Binary signal', value: '0101' },
   { label: 'A quick test', value: 'ASCII' },
 ];
+
+const decodeExamples = [
+  { label: 'Hello, world!', value: '01001000 01100101 01101100 01101100 01101111 00101100 00100000 01110111 01101111 01110010 01101100 01100100 00100001' },
+  { label: 'Binary signal', value: '01000010 01101001 01101110 01100001 01110010 01111001' },
+  { label: 'A quick test', value: '01000001 01010011 01000011 01001001' },
+];
+
+type Mode = 'encode' | 'decode';
 
 function CopyButton({ value, label = 'Copy' }: { value: string; label?: string }) {
   const [copied, setCopied] = useState(false);
@@ -106,10 +113,12 @@ function LoadingResult() {
 
 function Home() {
   const [text, setText] = useState('');
+  const [mode, setMode] = useState<Mode>('encode');
   const [result, setResult] = useState<convertPreviewType | null>(null);
   const [copiedInput, setCopiedInput] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const convert = useConvertTextToBinary();
+  const decode = useDecodeBinaryToText();
   const mutateRef = useRef(convert.mutate);
   mutateRef.current = convert.mutate;
 
@@ -122,14 +131,23 @@ function Home() {
   }, [result]);
 
   const submit = useCallback(() => {
-    if (!text.trim() || convert.isPending) return;
-    mutateRef.current(
-      { data: { text } },
-      {
-        onSuccess: (nextResult) => setResult(nextResult),
-      },
-    );
-  }, [convert.isPending, text]);
+    if (!text.trim() || convert.isPending || decode.isPending) return;
+    if (mode === 'encode') {
+      mutateRef.current(
+        { data: { text } },
+        {
+          onSuccess: (nextResult) => setResult(nextResult),
+        },
+      );
+    } else {
+      decode.mutate(
+        { data: { binary: text } },
+        {
+          onSuccess: (nextResult) => setResult(nextResult),
+        },
+      );
+    }
+  }, [convert.isPending, decode, mode, text]);
 
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
@@ -146,6 +164,7 @@ function Home() {
     setText('');
     setResult(null);
     convert.reset();
+    decode.reset();
     textareaRef.current?.focus();
   };
 
@@ -153,8 +172,21 @@ function Home() {
     setText(value);
     setResult(null);
     convert.reset();
+    decode.reset();
     textareaRef.current?.focus();
   };
+
+  const switchMode = (nextMode: Mode) => {
+    setMode(nextMode);
+    setText('');
+    setResult(null);
+    convert.reset();
+    decode.reset();
+    textareaRef.current?.focus();
+  };
+
+  const isPending = convert.isPending || decode.isPending;
+  const isError = convert.isError || decode.isError;
 
   const copyInput = async () => {
     if (!text) return;
@@ -183,8 +215,8 @@ function Home() {
         <div className="rail-rule" />
         <div className="rail-intro">
           <p className="eyebrow rail-eyebrow">Encoding utility 01</p>
-          <h1>Read the<br /><em>signal.</em></h1>
-          <p>Translate plain text into the byte-level language machines understand.</p>
+          <h1>{mode === 'encode' ? <>Read the<br /><em>signal.</em></> : <>Decode the<br /><em>signal.</em></>}</h1>
+          <p>{mode === 'encode' ? 'Translate plain text into the byte-level language machines understand.' : 'Translate 8-bit ASCII groups back into the words they represent.'}</p>
         </div>
 
         <div className="rail-diagram" aria-hidden="true">
@@ -220,14 +252,19 @@ function Home() {
             <div className="section-heading">
               <div>
                 <p className="eyebrow">Input buffer</p>
-                <h2>Plain text <span>→</span> binary</h2>
+                <h2>{mode === 'encode' ? <>Plain text <span>→</span> binary</> : <>Binary <span>→</span> plain text</>}</h2>
               </div>
-              <div className="input-meta"><span className="live-indicator" /> accepts ASCII</div>
+              <div className="input-meta"><span className="live-indicator" /> {mode === 'encode' ? 'accepts ASCII' : 'accepts 8-bit groups'}</div>
+            </div>
+
+            <div className="mode-switch" role="tablist" aria-label="Conversion mode">
+              <button type="button" role="tab" aria-selected={mode === 'encode'} className={mode === 'encode' ? 'mode-tab mode-tab-active' : 'mode-tab'} onClick={() => switchMode('encode')}>Encode text</button>
+              <button type="button" role="tab" aria-selected={mode === 'decode'} className={mode === 'decode' ? 'mode-tab mode-tab-active' : 'mode-tab'} onClick={() => switchMode('decode')}>Decode binary</button>
             </div>
 
             <div className="editor-shell">
               <div className="editor-toolbar">
-                <div className="toolbar-file"><FileCode2 size={15} /><span>message.txt</span></div>
+                <div className="toolbar-file"><FileCode2 size={15} /><span>{mode === 'encode' ? 'message.txt' : 'binary.txt'}</span></div>
                 <div className="toolbar-actions">
                   <button type="button" onClick={copyInput} disabled={!text} data-testid="button-copy-input" className="icon-button" aria-label="Copy input">
                     {copiedInput ? <Check size={15} /> : <Clipboard size={15} />}
@@ -239,21 +276,21 @@ function Home() {
                 ref={textareaRef}
                 value={text}
                 onChange={(event) => setText(event.target.value.slice(0, 5000))}
-                placeholder="Start typing something..."
+                placeholder={mode === 'encode' ? 'Start typing something...' : 'Paste 8-bit groups, e.g. 01001000 01101001...'}
                 spellCheck="false"
                 data-testid="input-conversion-text"
                 aria-label="Text to convert"
                 className="signal-editor"
               />
               <div className="editor-footer">
-                <span className="editor-hint"><Terminal size={13} /> one character = one byte</span>
+                <span className="editor-hint"><Terminal size={13} /> {mode === 'encode' ? 'one character = one byte' : 'one group = one character'}</span>
                 <span className={characterCount > 4900 ? 'counter-warning' : ''} data-testid="text-character-count">{characterCount.toLocaleString()} / 5,000</span>
               </div>
             </div>
 
             <div className="example-row">
               <span className="example-label">Try an example</span>
-              {examples.map((example) => (
+              {(mode === 'encode' ? examples : decodeExamples).map((example) => (
                 <button type="button" key={example.label} onClick={() => loadExample(example.value)} data-testid={`button-example-${example.label.replaceAll(' ', '-').toLowerCase()}`} className="example-chip">
                   {example.label}
                 </button>
@@ -262,14 +299,14 @@ function Home() {
 
             <div className="convert-row">
               <div className="progress-track"><span style={{ width: `${progress}%` }} /></div>
-              <button type="button" onClick={submit} disabled={!text.trim() || convert.isPending} data-testid="button-convert" className="convert-button">
-                {convert.isPending ? <><span className="button-loader" /> Converting</> : <><Send size={16} /> Convert signal <kbd>⌘ ↵</kbd></>}
+              <button type="button" onClick={submit} disabled={!text.trim() || isPending} data-testid="button-convert" className="convert-button">
+                {isPending ? <><span className="button-loader" /> Converting</> : <><Send size={16} /> {mode === 'encode' ? 'Encode signal' : 'Decode signal'} <kbd>⌘ ↵</kbd></>}
               </button>
             </div>
-            {convert.isError && (
+            {isError && (
               <div className="error-banner" role="alert" data-testid="state-conversion-error">
                 <AlertCircle size={17} />
-                <span>Conversion failed. Check that the service is available, then try again.</span>
+                <span>{mode === 'decode' ? 'Decode failed. Use space-separated 8-bit ASCII groups, then try again.' : 'Conversion failed. Check that the service is available, then try again.'}</span>
                 <button type="button" onClick={submit} data-testid="button-retry-conversion">Retry</button>
               </div>
             )}
@@ -279,7 +316,7 @@ function Home() {
             <div className="section-heading output-heading">
               <div>
                 <p className="eyebrow">Output stream</p>
-                <h2>Byte <span>readout</span></h2>
+                <h2>{mode === 'encode' ? <>Byte <span>readout</span></> : <>Decoded <span>text</span></>}</h2>
               </div>
               {result && !convert.isPending && <CopyButton value={result.binary} label="Copy all" />}
             </div>
@@ -294,12 +331,16 @@ function Home() {
                     <div className="result-source"><span className="status-dot status-dot-live" /> converted just now</div>
                   </div>
                   <div className="binary-display">
-                    <div className="binary-label"><span>8-BIT REPRESENTATION</span><span>BASE 2</span></div>
-                    <div className="binary-value" data-testid="text-binary-result">
-                      {binaryGroups.map((group, index) => (
-                        <span className="byte-group" key={`${group}-${index}`}><i>{group.slice(0, 4)}</i>{group.slice(4)}<b>{index < binaryGroups.length - 1 ? ' ' : ''}</b></span>
-                      ))}
-                    </div>
+                    <div className="binary-label"><span>{mode === 'encode' ? '8-BIT REPRESENTATION' : 'DECODED TEXT'}</span><span>{mode === 'encode' ? 'BASE 2' : 'ASCII'}</span></div>
+                    {mode === 'decode' ? (
+                      <div className="decoded-text" data-testid="text-decoded-result">{result.text}</div>
+                    ) : (
+                      <div className="binary-value" data-testid="text-binary-result">
+                        {binaryGroups.map((group, index) => (
+                          <span className="byte-group" key={`${group}-${index}`}><i>{group.slice(0, 4)}</i>{group.slice(4)}<b>{index < binaryGroups.length - 1 ? ' ' : ''}</b></span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
               ) : <EmptyResult />}

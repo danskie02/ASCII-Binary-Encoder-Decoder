@@ -34,3 +34,24 @@ export interface ErrorResponse {
   error: string;
 }
 
+export interface DecodeInput {
+  /** @maxLength 40000 */
+  binary: string;
+}
+
+export interface DecodeCharacter {
+  character: string;
+  display: string;
+  ascii: number;
+  binary: string;
+  position: number;
+}
+
+export interface DecodeResult {
+  text: string;
+  binary: string;
+  characters: DecodeCharacter[];
+  characterCount: number;
+  byteCount: number;
+}
+

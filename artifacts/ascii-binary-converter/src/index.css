@@ -759,6 +759,36 @@ kbd {
   font: 400 10px var(--app-font-mono);
 }
 
+.mode-switch {
+  display: inline-flex;
+  gap: 3px;
+  margin-bottom: 14px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #eeece2;
+}
+
+.mode-tab {
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 5px;
+  color: #71847e;
+  background: transparent;
+  font: 500 10px var(--app-font-mono);
+  transition: color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+
+.mode-tab:hover {
+  color: var(--ink);
+}
+
+.mode-tab-active {
+  color: var(--ink);
+  background: var(--paper-bright);
+  box-shadow: 0 1px 3px rgba(25, 53, 59, .1);
+}
+
 .live-indicator {
   width: 6px;
   height: 6px;
@@ -1147,6 +1177,20 @@ kbd {
   word-break: break-word;
 }
 
+.decoded-text {
+  min-height: 118px;
+  margin-top: 17px;
+  padding: 18px;
+  overflow: auto;
+  border: 1px solid #dfe0d5;
+  border-radius: 7px;
+  color: var(--ink);
+  background: #f4f2e9;
+  font: 500 20px/1.55 var(--app-font-mono);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 .byte-group i {
   color: var(--moss);
   font-style: normal;
@@ -1376,6 +1420,10 @@ kbd {
   .binary-value {
     padding: 13px;
     font-size: 12px;
+  }
+  .decoded-text {
+    padding: 13px;
+    font-size: 16px;
   }
   .character-row {
     grid-template-columns: 26px 32px minmax(34px, 1fr) 66px 66px;
