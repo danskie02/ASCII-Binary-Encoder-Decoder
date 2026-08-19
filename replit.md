@@ -1,6 +1,6 @@
 # ASCII Binary Converter
 
-A focused React and Node.js utility that converts standard ASCII text into grouped 8-bit binary and exposes a character-by-character byte map.
+A focused React and Node.js utility that encodes standard ASCII text into grouped 8-bit binary or decodes binary groups back into text, with a character-by-character byte map.
 
 ## Run & Operate
 
@@ -26,17 +26,19 @@ A focused React and Node.js utility that converts standard ASCII text into group
 - `artifacts/ascii-binary-converter/src/App.tsx` — converter UI and client interaction state
 - `artifacts/ascii-binary-converter/src/index.css` — signal-analyzer visual theme and responsive layout
 - `artifacts/api-server/src/routes/convert.ts` — ASCII validation and binary conversion endpoint
+- `artifacts/api-server/src/routes/decode.ts` — binary group validation and text decoding endpoint
 - `lib/api-spec/openapi.yaml` — source of truth for the conversion API contract
 
 ## Architecture decisions
 
 - Conversion is intentionally stateless; text is processed in memory and is not stored.
 - The API rejects characters outside standard ASCII (0–127) instead of silently producing misleading multi-byte output.
+- Encoding and decoding share the same per-byte result shape so the UI can switch modes without separate result components.
 - The web client uses generated API hooks so the frontend and Node API share one typed contract.
 
 ## Product
 
-Users can enter or paste text, use examples, convert with a button or keyboard shortcut, copy the input or full binary result, and inspect each character's ASCII decimal value and 8-bit binary representation. The interface includes service health, loading, error, empty, and responsive mobile states.
+Users can switch between encoding text to binary and decoding space-separated 8-bit ASCII groups back to text. Both modes support examples, keyboard shortcuts, copy actions, per-character ASCII inspection, and service health, loading, error, empty, and responsive mobile states.
 
 ## User preferences
 
