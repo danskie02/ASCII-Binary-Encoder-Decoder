@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: ascii-binary-converter
+    runtime: node
+    plan: free
+    # `--prod=false` is required: the build tools (vite, esbuild, typescript)
+    # live in devDependencies, which Render's production environment would
+    # otherwise skip.
+    buildCommand: corepack enable pnpm && pnpm install --frozen-lockfile --prod=false && pnpm run build
+    startCommand: pnpm run start
+    healthCheckPath: /api/healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 24.19.0
+      - key: NODE_ENV
+        value: production
