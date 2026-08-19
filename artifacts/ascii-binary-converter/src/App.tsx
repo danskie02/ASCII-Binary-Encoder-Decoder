@@ -74,7 +74,7 @@ function StatusPill() {
   return (
     <div className="status-pill" data-testid="status-service">
       <span className={`status-dot ${isLoading ? 'status-dot-pulse' : online && !isError ? 'status-dot-live' : 'status-dot-down'}`} />
-      <span>{isLoading ? 'Checking service' : online && !isError ? 'Converter online' : 'Service unavailable'}</span>
+      <span>{isLoading ? 'Checking service' : online && !isError ? 'Customized Converter' : 'Service unavailable'}</span>
     </div>
   );
 }
