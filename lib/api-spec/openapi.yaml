@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: converter
+    description: ASCII conversion operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,31 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /convert:
+    post:
+      operationId: convertTextToBinary
+      tags: [converter]
+      summary: Convert text to ASCII binary
+      description: Converts each ASCII character into an 8-bit binary representation.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConversionInput"
+      responses:
+        "200":
+          description: Converted text
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConversionResult"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +60,59 @@ components:
           type: string
       required:
         - status
+    ConversionInput:
+      type: object
+      properties:
+        text:
+          type: string
+          maxLength: 5000
+      required:
+        - text
+    ConversionCharacter:
+      type: object
+      properties:
+        character:
+          type: string
+        display:
+          type: string
+        ascii:
+          type: number
+        binary:
+          type: string
+        position:
+          type: number
+      required:
+        - character
+        - display
+        - ascii
+        - binary
+        - position
+    ConversionResult:
+      type: object
+      properties:
+        text:
+          type: string
+        binary:
+          type: string
+        characters:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConversionCharacter"
+        characterCount:
+          type: number
+        byteCount:
+          type: number
+      required:
+        - text
+        - binary
+        - characters
+        - characterCount
+        - byteCount
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
 

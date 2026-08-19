@@ -1,0 +1,1 @@
+- [ASCII conversion](ascii-conversion.md) — The converter is stateless and intentionally limited to standard ASCII 0–127.
